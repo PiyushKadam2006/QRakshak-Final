@@ -16,7 +16,7 @@ Open http://localhost:8501. The first check takes a few seconds, because the mod
 
 | Command | What it does |
 |---|---|
-| `python -m pytest -q` | Runs all 168 tests with internet access blocked |
+| `python -m pytest -q` | Runs all 176 tests with internet access blocked |
 | `python evaluation.py` | Matching accuracy and speed |
 | `python evaluation.py --links test.csv` | Precision, recall and false-positive rate on a labelled CSV (`url,label`, 1 = phishing) |
 | `python -m integration.cli serve` | JSON API at http://127.0.0.1:8000/docs |
@@ -64,7 +64,7 @@ work beside it.
 ## Limits
 
 - Results on the organisers' common test set are still to be added.
-- Login records are simulated.
+- Login records are simulated. The live login box on the Check email page also makes simulated logins only.
 - The incident shows a likely connection. It cannot prove that the user scanned the QR code.
 - Very blurry QR codes, and QR codes split into two images, go to manual review.
 - The text ML score works only on English messages with enough words. Hindi and Marathi use rules only.

@@ -13,6 +13,7 @@ import streamlit as st
 from incident_db import list_incidents, save_report
 from evaluation import run_cases, run_speed
 from incident import investigate, load_demo_logins
+from live_login import CITIES, UNKNOWN_DEVICE, USUAL_DEVICE, make_history, make_login
 
 ROOT = Path(__file__).resolve().parent
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -47,6 +48,44 @@ def show_risk(verdict):
         st.warning("**MANUAL REVIEW NEEDED.** This email is not marked safe.")
 
 
+def add_logins_live(report):
+    """Demo tool: add simulated logins one by one and run the real detection each time."""
+    email = report["email"]
+    st.subheader("Simulate a login")
+    if not email["timestamp"]:
+        st.info("This email has no date, so a login time cannot be compared with it.")
+        return report
+    st.caption(f"Only the login is made up. The detection is real. Normal habit of {email['user_id']}: "
+               "Pune, usual phone, and a normal login 5 minutes before this email.")
+    a, b, c, d = st.columns(4)
+    minutes = a.number_input("Minutes after the email", min_value=1, max_value=6000, value=15)
+    city = b.selectbox("Login from", CITIES, index=list(CITIES).index("Frankfurt"))
+    device = c.selectbox("Device", ["Unknown computer", "Usual phone"])
+    mfa = d.number_input("Login approval requests", min_value=1, max_value=20, value=1)
+    add, clear = st.columns([1, 5])
+    logins = st.session_state.live_logins
+    changed = False
+    if add.button("Add login", type="primary"):
+        logins.append(make_login(email["user_id"], email["timestamp"], minutes, city,
+                                 UNKNOWN_DEVICE if device.startswith("Unknown") else USUAL_DEVICE, mfa, len(logins) + 1))
+        changed = True
+    if clear.button("Clear logins"):
+        logins.clear()
+        changed = True
+    if changed:
+        report = investigate(st.session_state.raw, make_history(email["user_id"], email["timestamp"]), logins)
+        save_report(report)
+        st.session_state.report = report
+    for login in report["logins"]:
+        when = ist(login["timestamp"])
+        signs = ", ".join(login["signals"]) or "no warning signs"
+        if login["status"] == "LOGIN ALERT":
+            st.warning(f"{when}: **suspicious login** ({signs})")
+        else:
+            st.success(f"{when}: login accepted as normal ({signs}). 2 or more signs are needed for an alert.")
+    return report
+
+
 # ---------- / ----------
 def check_email():
     st.title("Check a suspicious email")
@@ -56,13 +95,15 @@ def check_email():
     with right:
         sample = st.selectbox("Or use a sample email", SAMPLES)
         st.caption("Links are never opened. Attachments are never run.")
+    mode = st.radio("Login records", ["Saved demo logins", "Add logins live (simulated)"], horizontal=True)
     if st.button("Check email", type="primary"):
         raw = upload.getvalue() if upload else SAMPLES[sample].read_bytes()
         try:
             with st.spinner("Reading the email, scoring links and checking logins..."):
-                report = investigate(raw, *load_demo_logins())
+                live = mode.startswith("Add")
+                report = investigate(raw, *(([], []) if live else load_demo_logins()))
             save_report(report)
-            st.session_state.report = report
+            st.session_state.update(report=report, raw=raw, live=live, live_logins=[])
         except ValueError as error:
             st.session_state.pop("report", None)
             st.error(f"This file could not be read: {error}")
@@ -91,6 +132,8 @@ def check_email():
             if "ML lexical" not in reason:
                 short = reason.split(": ", 1)[-1] if reason.startswith("http") else reason
                 st.text("• " + short[:1].upper() + short[1:])
+    if st.session_state.get("live"):
+        report = add_logins_live(report)
     if report["incidents"]:
         st.error("A suspicious login followed this email. **1 incident created.**")
         if st.button("Open incident", type="primary"):

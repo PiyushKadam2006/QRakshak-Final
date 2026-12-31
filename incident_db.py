@@ -15,10 +15,11 @@ def connect(path=None):
 
 
 def save_report(report, path=None):
-    """Save each incident once. The same email uploaded again is not saved twice."""
+    """Keep one incident per email. Checking the same email again replaces the old result."""
     with closing(connect(path)) as db, db:
+        db.execute("DELETE FROM incidents WHERE incident_id = ?", (f"INC-{report['email']['email_id'][6:]}",))
         for incident in report["incidents"]:
-            db.execute("INSERT OR IGNORE INTO incidents VALUES (?, ?, ?, ?)",
+            db.execute("INSERT INTO incidents VALUES (?, ?, ?, ?)",
                        (incident["incident_id"], incident["user_id"], report["email"]["timestamp"],
                         json.dumps(report)))
 
