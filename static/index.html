@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QRakshak — URL Risk Checker</title>
+  <meta name="description" content="Offline static URL phishing checker: paste a URL and inspect all Module B rule + ML results.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 6l8 3v7c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V9l8-3z' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-one"></span>
+    <span class="blob blob-two"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="QRakshak home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 2.6v5.7c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.6L12 3z"></path>
+            <path d="M9 12.2l2.1 2.1L15.2 10"></path>
+          </svg>
+        </span>
+        <span class="brand-name">QR<span>akshak</span></span>
+      </a>
+      <span class="pill pill-offline"><span class="pill-dot"></span>100% offline · string-only analysis</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">URL Risk Checker</p>
+      <h1>Check any link <span class="grad">before you trust it.</span></h1>
+      <p class="hero-copy">
+        Paste a URL to inspect it with Module B's deterministic rules and lexical ML model.
+        Only the URL string is analyzed — nothing is opened, fetched, or resolved.
+      </p>
+    </section>
+
+    <section class="checker-card" aria-label="Check a URL">
+      <form id="url-form" novalidate>
+        <label for="url-input" class="input-label">URL to analyze</label>
+        <div class="input-row">
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path>
+              <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>
+            </svg>
+            <input
+              id="url-input"
+              name="url"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="https://example.com/login?verify=account"
+              aria-describedby="url-hint"
+            >
+          </div>
+          <button id="submit-btn" class="btn-primary" type="submit">
+            <span class="spinner" aria-hidden="true" hidden></span>
+            <span id="submit-label">Check URL</span>
+          </button>
+        </div>
+        <p id="url-error" class="field-error" role="alert" hidden></p>
+        <div class="examples" aria-label="Example URLs">
+          <span class="examples-label">Try an example</span>
+          <button type="button" class="chip" data-url="http://sbi-kyc-update.xyz/login?verify=pan">Phishing brand URL</button>
+          <button type="button" class="chip" data-url="https://bit.ly/unmapped-mystery-qr-999">Unknown short link</button>
+          <button type="button" class="chip" data-url="https://www.hdfcbank.com/personal/ways-to-bank/online-banking/netbanking">Official bank URL</button>
+          <button type="button" class="chip" data-url="https://www.wikipedia.org/wiki/QR_code">Safe URL</button>
+        </div>
+      </form>
+      <p id="url-hint" class="hint">
+        Include <code>http://</code> or <code>https://</code> · No network calls · No DNS lookups · No page visits
+      </p>
+    </section>
+
+    <section id="results" class="results" hidden aria-live="polite">
+      <article class="card verdict-card" id="verdict-card" data-risk="UNKNOWN">
+        <div class="verdict-top">
+          <div class="verdict-main">
+            <div class="verdict-badge-row">
+              <span id="risk-badge" class="risk-badge risk-unknown">UNKNOWN</span>
+              <span id="manual-review-chip" class="chip-flag" hidden>Manual review</span>
+              <span id="resolved-chip" class="chip-flag chip-info" hidden>Short link resolved offline</span>
+            </div>
+            <h2 id="verdict-title">Result</h2>
+            <p id="verdict-url" class="verdict-url"></p>
+          </div>
+          <div class="gauge" id="gauge" role="img" aria-label="Final risk score">
+            <div class="gauge-inner">
+              <span id="gauge-score">—</span>
+              <small>risk score / 100</small>
+            </div>
+          </div>
+        </div>
+        <p id="verdict-copy" class="verdict-copy"></p>
+        <div id="resolved-box" class="notice notice-info" hidden>
+          <span class="notice-label">Resolved locally via offline short-link map</span>
+          <code id="resolved-url"></code>
+        </div>
+        <div id="error-box" class="notice notice-error" hidden>
+          <span class="notice-label">Analysis error</span>
+          <span id="error-message"></span>
+        </div>
+      </article>
+
+      <div class="score-grid">
+        <article class="card mini-card">
+          <span class="mini-label">Final risk score</span>
+          <strong id="stat-final" class="mini-value">—</strong>
+          <div class="bar"><span id="bar-final" class="bar-fill"></span></div>
+          <span class="mini-note">0.55 × ML probability + 0.45 × rule score</span>
+        </article>
+        <article class="card mini-card">
+          <span class="mini-label">ML phishing probability</span>
+          <strong id="stat-ml" class="mini-value">—</strong>
+          <div class="bar"><span id="bar-ml" class="bar-fill bar-ml"></span></div>
+          <span class="mini-note">TF-IDF (char 3–5 + word 1–2) + LogisticRegression</span>
+        </article>
+        <article class="card mini-card">
+          <span class="mini-label">Rule engine score</span>
+          <strong id="stat-rule" class="mini-value">—</strong>
+          <div class="bar"><span id="bar-rule" class="bar-fill bar-rule"></span></div>
+          <span class="mini-note">Deterministic offline rules (0–100)</span>
+        </article>
+      </div>
+
+      <div class="details-grid">
+        <article class="card">
+          <div class="card-head">
+            <h3>Why this verdict</h3>
+            <span id="reasons-count" class="count-pill">0 reasons</span>
+          </div>
+          <ol id="reasons-list" class="reasons-list"></ol>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h3>All retrieved data</h3>
+            <span class="count-pill">Module B contract</span>
+          </div>
+          <dl id="fields-list" class="fields-list"></dl>
+        </article>
+      </div>
+
+      <article class="card raw-card">
+        <div class="card-head">
+          <h3>Raw JSON response</h3>
+          <button id="copy-json" class="btn-ghost" type="button">Copy JSON</button>
+        </div>
+        <pre id="raw-json" class="raw-json"></pre>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>QRakshak · local offline backend · <a href="/docs" target="_blank" rel="noreferrer">API docs</a></p>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

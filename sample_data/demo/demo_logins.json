@@ -1,0 +1,337 @@
+{
+ "note": "Made-up demo data. Email arrives 2026-12-29 04:30 UTC (10:00 IST). LOGIN101 is Asha in Pune. LOGIN102 is the attacker in Frankfurt.",
+ "history": [
+  {
+   "login_id": "HIST001",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-01T05:08:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST002",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-02T06:36:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST003",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-03T07:54:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST004",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-04T08:51:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST005",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-05T09:48:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST006",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-06T10:04:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST007",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-07T11:16:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST008",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-08T04:07:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST009",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-09T05:31:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST010",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-10T06:48:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST011",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-11T07:28:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST012",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-12T08:30:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST013",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-13T09:41:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST014",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-14T10:24:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST015",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-15T11:50:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST016",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-16T04:13:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST017",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-17T05:06:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST018",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-18T06:31:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST019",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-19T07:01:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST020",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-20T08:57:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST021",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-21T09:53:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST022",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-22T10:24:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST023",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-23T11:27:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST024",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-24T04:38:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST025",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-25T05:48:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST026",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-26T06:49:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST027",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-27T07:00:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "HIST028",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-28T08:44:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  }
+ ],
+ "new_logins": [
+  {
+   "login_id": "LOGIN101",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-29T04:50:00Z",
+   "latitude": 18.5204,
+   "longitude": 73.8567,
+   "device_id": "ASHA-PHONE",
+   "ip_address": "203.0.113.10",
+   "mfa_attempts": 1,
+   "status": "success"
+  },
+  {
+   "login_id": "LOGIN102",
+   "user_id": "asha@demo.example",
+   "timestamp": "2026-12-29T05:10:00Z",
+   "latitude": 50.1109,
+   "longitude": 8.6821,
+   "device_id": "UNKNOWN-PC",
+   "ip_address": "198.51.100.77",
+   "mfa_attempts": 4,
+   "status": "success"
+  }
+ ]
+}

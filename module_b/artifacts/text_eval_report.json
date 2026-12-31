@@ -1,0 +1,55 @@
+{
+  "method": "leave one source out",
+  "threshold": 0.8,
+  "emails": 74160,
+  "results": [
+    {
+      "source": "CEAS_08",
+      "emails": 32631,
+      "recall": 0.801,
+      "precision": 0.949,
+      "false_positive_rate": 0.04,
+      "accuracy": 0.884
+    },
+    {
+      "source": "Enron",
+      "emails": 28291,
+      "recall": 0.693,
+      "precision": 0.917,
+      "false_positive_rate": 0.061,
+      "accuracy": 0.818
+    },
+    {
+      "source": "Ling",
+      "emails": 2853,
+      "recall": 0.724,
+      "precision": 0.897,
+      "false_positive_rate": 0.016,
+      "accuracy": 0.943
+    },
+    {
+      "source": "SpamAssasin",
+      "emails": 5631,
+      "recall": 0.878,
+      "precision": 0.956,
+      "false_positive_rate": 0.015,
+      "accuracy": 0.955
+    },
+    {
+      "source": "Nazario",
+      "emails": 1523,
+      "recall": 0.344,
+      "precision": null,
+      "false_positive_rate": null,
+      "accuracy": null
+    },
+    {
+      "source": "Nigerian_Fraud",
+      "emails": 3231,
+      "recall": 0.965,
+      "precision": null,
+      "false_positive_rate": null,
+      "accuracy": null
+    }
+  ]
+}

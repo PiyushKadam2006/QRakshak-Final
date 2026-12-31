@@ -1,0 +1,187 @@
+"""QRakshak dashboard. Run: streamlit run dashboard.py
+
+/          Check email: upload one email and see its risk
+/incident  Incident: one timeline joining the email and the login
+/results   Results: measured numbers
+"""
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import streamlit as st
+
+from incident_db import list_incidents, save_report
+from evaluation import run_cases, run_speed
+from incident import investigate, load_demo_logins
+
+ROOT = Path(__file__).resolve().parent
+IST = timezone(timedelta(hours=5, minutes=30))
+A_SAMPLES, EXTRA = ROOT / "module_a" / "samples", ROOT / "sample_data" / "extra_emails"
+SAMPLES = {
+    "Phishing email (QR inside a PDF)": A_SAMPLES / "02_qr_in_pdf.eml",
+    "Safe email (QR for a book fair)": A_SAMPLES / "10_safe_qr.eml",
+    "Scam message with no link": EXTRA / "22_text_only_scam.eml",
+    "Hindi phishing email": EXTRA / "20_hindi_phishing.eml",
+    "Marathi phishing email": EXTRA / "21_marathi_phishing.eml",
+    "UPI payment QR": A_SAMPLES / "05_upi_refund.eml",
+    "QR that cannot be read": A_SAMPLES / "06_split_qr.eml",
+}
+
+
+def ist(value):
+    if not value:
+        return "Time unknown"
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(IST).strftime("%d %b, %I:%M %p")
+
+
+def show_risk(verdict):
+    risk = verdict["risk_level"]
+    score = f" (link score {verdict['score']:.2f} out of 1)" if verdict["score"] is not None else ""
+    if risk == "HIGH":
+        st.error(f"**HIGH RISK**{score}")
+    elif risk == "MEDIUM":
+        st.warning(f"**MEDIUM RISK**{score}")
+    elif risk == "LOW" and not verdict["needs_review"]:
+        st.success(f"**LOW RISK**{score}")
+    if verdict["needs_review"]:
+        st.warning("**MANUAL REVIEW NEEDED.** This email is not marked safe.")
+
+
+# ---------- / ----------
+def check_email():
+    st.title("Check a suspicious email")
+    left, right = st.columns(2)
+    with left:
+        upload = st.file_uploader("Upload an email (.eml)", type=["eml"])
+    with right:
+        sample = st.selectbox("Or use a sample email", SAMPLES)
+        st.caption("Links are never opened. Attachments are never run.")
+    if st.button("Check email", type="primary"):
+        raw = upload.getvalue() if upload else SAMPLES[sample].read_bytes()
+        try:
+            with st.spinner("Reading the email, scoring links and checking logins..."):
+                report = investigate(raw, *load_demo_logins())
+            save_report(report)
+            st.session_state.report = report
+        except ValueError as error:
+            st.session_state.pop("report", None)
+            st.error(f"This file could not be read: {error}")
+
+    report = st.session_state.get("report")
+    if not report:
+        return
+    email = report["email"]
+    st.divider()
+    show_risk(report["verdict"])
+    facts, why = st.columns(2)
+    with facts:
+        st.subheader("What we found")
+        st.text(f"To: {email['user_id']}\nSubject: {email['subject']}\nReceived: {ist(email['timestamp'])}")
+        for item in email["url_details"]:
+            st.text("Link found in " + (item["file"] or "the email body"))
+            st.code(item["url"], language=None)
+        st.text("Message")
+        st.code(email["body_text"][:600] or "(no text)", language=None, wrap_lines=True)
+        for upi in email["upi_details"]:
+            st.text("UPI payment request")
+            st.code(f"Pay to: {upi['vpa']}\nName: {upi['payee']}\nAmount: Rs {upi['amount']}", language=None)
+    with why:
+        st.subheader("Why")
+        for reason in report["verdict"]["reasons"]:
+            if "ML lexical" not in reason:
+                short = reason.split(": ", 1)[-1] if reason.startswith("http") else reason
+                st.text("• " + short[:1].upper() + short[1:])
+    if report["incidents"]:
+        st.error("A suspicious login followed this email. **1 incident created.**")
+        if st.button("Open incident", type="primary"):
+            st.switch_page(INCIDENT)
+    else:
+        st.info("No incident. This email is not linked to a suspicious login.")
+
+
+# ---------- /incident ----------
+def incident_page():
+    st.title("Incident")
+    saved = list_incidents()
+    if not saved:
+        st.info("No incidents yet. Check an email first.")
+        return
+    chosen = st.selectbox("Incident", saved) if len(saved) > 1 else next(iter(saved))
+    report = saved[chosen]
+    incident = next(item for item in report["incidents"] if item["incident_id"] == chosen)
+    st.error("**POSSIBLE ACCOUNT TAKEOVER**")
+    a, b, c = st.columns(3)
+    a.metric("Separate alerts", "3 → 1", help="Email with QR, risky link and suspicious login, joined into 1 incident")
+    b.metric("Login after email", f"{incident['hours_after_email'] * 60:.0f} min"
+             if incident["hours_after_email"] < 1 else f"{incident['hours_after_email']:.0f} hours")
+    score = report["verdict"]["score"]
+    c.metric("Link risk score", "No link" if score is None else f"{score:.2f}")
+    st.text(f"User: {incident['user_id']}")
+
+    st.subheader("Timeline")
+    logins = {login["login_id"]: login for login in report["logins"]}
+    for event in report["timeline"]:
+        when, what = st.columns([1, 4])
+        when.text(ist(event["timestamp"]))
+        if event["event_type"] == "email":
+            what.markdown(":red[**Phishing email received**]")
+            what.text("Hidden link: " + ", ".join(report["email"]["extracted_urls"]))
+        else:
+            login = logins[event["event_id"]]
+            if login["status"] == "LOGIN ALERT":
+                what.markdown(":red[**Suspicious login**]")
+                what.text(", ".join(login["signals"]) + f"\nDevice: {login['evidence']['device_id']}"
+                          + (f", {login['evidence']['distance_km']:,.0f} km from the last login"
+                             if login["evidence"]["distance_km"] else ""))
+            else:
+                what.markdown("**Normal login**")
+                what.text(f"Usual device: {login['evidence']['device_id']}")
+
+    st.subheader("What to do")
+    st.markdown("1. Reset the password\n2. End all active sessions\n3. Call the user and confirm")
+    st.caption("This shows a likely connection, not proof. We cannot know if the user scanned the QR.")
+    st.download_button("Download report", json.dumps(report, indent=2), f"{chosen}.json", "application/json")
+
+
+# ---------- /results ----------
+def results_page():
+    st.title("Results")
+    st.subheader("Link model")
+    data = json.loads((ROOT / "module_b/artifacts/eval_report.json").read_text(encoding="utf-8"))
+    metrics = data["metrics"]
+    for column, (label, key) in zip(st.columns(4), [("Accuracy", "accuracy"), ("Precision", "precision"),
+                                                    ("Recall", "recall"), ("False-positive rate", "fpr")]):
+        column.metric(label, f"{metrics[key]:.1%}")
+    st.caption(f"Tested on {data['split']['test_rows']:,} links from websites the model never saw in training.")
+
+    st.subheader("Message text model")
+    text = json.loads((ROOT / "module_b/artifacts/text_eval_report.json").read_text(encoding="utf-8"))
+    percent = lambda value: "-" if value is None else f"{value:.0%}"
+    st.dataframe([{"Email source": row["source"], "Emails": row["emails"], "Accuracy": percent(row["accuracy"]),
+                   "Precision": percent(row["precision"]), "Recall": percent(row["recall"]),
+                   "False-positive rate": percent(row["false_positive_rate"])} for row in text["results"]],
+                 hide_index=True, width="stretch")
+    st.caption("Each source was tested by a model that never saw it. The last two sources contain only bad emails. "
+               "The app combines this model with wording rules.")
+
+    st.subheader("Email-to-login matching")
+    if st.button("Run the test", type="primary"):
+        with st.spinner("Running 10 cases and a speed test on 200 emails..."):
+            st.session_state.cases, st.session_state.speed = run_cases(), run_speed()
+    rows = st.session_state.get("cases")
+    if rows:
+        a, b, c = st.columns(3)
+        a.metric("Correct", f"{sum(row['Correct'] for row in rows)} of {len(rows)}")
+        b.metric("Half of emails finish in", f"{st.session_state.speed['p50_ms']} ms")
+        c.metric("95% of emails finish in", f"{st.session_state.speed['p95_ms']} ms")
+        st.dataframe(rows, hide_index=True, width="stretch")
+    st.caption("These 10 cases were made by our team. They are separate from the organisers' test set.")
+
+
+st.set_page_config(page_title="QRakshak", page_icon="🛡️", layout="wide")
+CHECK = st.Page(check_email, title="Check email", default=True)
+INCIDENT = st.Page(incident_page, title="Incident", url_path="incident")
+RESULTS = st.Page(results_page, title="Results", url_path="results")
+page = st.navigation([CHECK, INCIDENT, RESULTS], position="top")
+st.markdown("**:blue[QRakshak]**  |  Team ByteForge")
+page.run()
